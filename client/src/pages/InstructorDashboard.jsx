@@ -2,10 +2,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 
-// Instructor Portal dashboard. Reads the naive session from localStorage.
-// Shows the signed-in profile, the public directory, and a name search.
-// The search box sends a plain string; students intercept the request
-// (Postman / proxy) to inject MongoDB operators — see Flow.md.
 export default function InstructorDashboard() {
   const nav = useNavigate()
   const [instructor, setInstructor] = useState(null)
@@ -21,7 +17,11 @@ export default function InstructorDashboard() {
       return
     }
     try {
-      setInstructor(JSON.parse(raw))
+      const profile = JSON.parse(raw)
+      const { id, name, username, department, role } = profile
+      const publicProfile = { id, name, username, department, role }
+      localStorage.setItem('instructor', JSON.stringify(publicProfile))
+      setInstructor(publicProfile)
     } catch {
       localStorage.removeItem('instructor')
       nav('/portal', { replace: true })
@@ -58,9 +58,6 @@ export default function InstructorDashboard() {
           <div className="text-sm text-zinc-600">
             @{instructor.username} • {instructor.department} • role: <b>{instructor.role}</b>
           </div>
-          {instructor.apiKey && (
-            <div className="text-sm mt-1">API key: <code>{instructor.apiKey}</code></div>
-          )}
         </div>
         <button onClick={logout} className="btn">Log out</button>
       </div>

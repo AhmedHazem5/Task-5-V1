@@ -46,17 +46,18 @@ A `NoSQL` Injection attack is a subclass of the Injection attacks. It is a secur
 ```bash
 npm install           # Install concurrently and the dependencies of the projects
 npm run install:all   # For safety
-npm run dev           # API on :4000, client on :5175
 ```
 
-Create the `server/.env` file.
+Start a local MongoDB instance and create `server/.env`. Set `JWT_SECRET` to a random value before starting the API.
 
 ```ini
 PORT=4000
-MONGO_URI=mongodb://tasks:pass1234@ac-j3acrgb-shard-00-00.lueesfz.mongodb.net:27017,ac-j3acrgb-shard-00-01.lueesfz.mongodb.net:27017,ac-j3acrgb-shard-00-02.lueesfz.mongodb.net:27017/?ssl=true&replicaSet=atlas-6to6iy-shard-0&authSource=admin&appName=Cluster0
-JWT_SECRET=4a498d90a0f923ae4b3f1f65571ff25985d17e2f3286e8e90383e449f68a40a8
+MONGO_URI=mongodb://127.0.0.1:27017/course_reviews
+JWT_SECRET=replace-with-a-random-local-secret
 JWT_EXPIRES_IN=7d
 ```
+
+Run `npm run dev` to start the API on port 4000 and the client on port 5175.
 
 ## What was added on top of Task 3
 <details>
@@ -95,11 +96,13 @@ Do not output anything else.
 
 </details>
 
-## Simulating the Attack
+Run `npm run seed:instructors --workspace server` to add missing demo accounts. The API migrates existing instructor passwords on startup and preserves their current credentials. The seed command also runs the migration before inserting missing accounts.
 
-For this you will need to use postman to some extent. Look through the `Flow.md` Markdown file for the detailed steps to simulate the `NoSQL` injection.
+## Verifying the fix
 
-Please note that Attack 4 will not work due to MongoDB being on the Free Tier, but it is still a real attack vector that you must protect against (Details in the `Flow.md` file). After reading the file Read the next section.
+Run `npm test --workspace server` to verify instructor login, search, validation, password migration, and which fields the API exposes. The tests use an isolated MongoDB instance and may download its binary on the first run.
+
+`Flow.md` describes the original vulnerable implementation. The updated API uses Joi to validate allowed fields and string values, and `express-mongo-sanitize` to reject unsafe keys before a database lookup. Search supports a case-insensitive name substring and exact department and role filters.
 
 ## Task
 
